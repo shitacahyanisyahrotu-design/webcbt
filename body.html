@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBT-AI — Sistem Ujian Terpadu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("cbt_ai_theme_v1");
+      if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (_) {}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="btn-brand-home" title="Kembali ke Beranda">
+        <div class="brand-mark">CBT</div>
+        <div class="brand-text">
+          <strong>CBT-AI</strong>
+          <span>Computer Based Test</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="mode-pill" id="connection-pill">
+          <span class="mode-dot" id="connection-dot"></span>
+          <span id="connection-label">Memeriksa koneksi...</span>
+        </span>
+        <button class="btn btn-outline btn-sm" id="btn-toggle-theme" type="button" title="Ganti Tema Terang / Gelap">
+          Mode Gelap
+        </button>
+        <button class="btn btn-outline btn-sm hidden" id="btn-back-home">Menu Utama</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- BERANDA / PILIH PERAN -->
+    <section id="view-home">
+      <div class="hero">
+        <div class="eyebrow">Sistem Evaluasi Akademik Terpadu</div>
+        <h1>Ujian Berbasis Komputer dengan <span class="gold">Presisi &amp; Kemudahan</span></h1>
+        <p>
+          Kelola bank soal PG dan esai, verifikasi pembayaran ujian, token akses, serta koreksi
+          berbasis kata kunci dalam satu ruang kerja minimalis.
+        </p>
+      </div>
+
+      <div class="metrics-grid" id="home-metrics"></div>
+
+      <div class="role-grid">
+        <article class="role-card">
+          <div>
+            <div class="role-icon">D</div>
+            <h2>Portal Dosen</h2>
+            <p>
+              Masuk dengan ID &amp; PIN untuk mengelola bank soal, menerbitkan token ujian,
+              mengoreksi esai, dan meninjau rekap nilai.
+            </p>
+          </div>
+          <button class="btn btn-gold" data-open-role="dosen">Masuk sebagai Dosen</button>
+        </article>
+
+        <article class="role-card">
+          <div>
+            <div class="role-icon">M</div>
+            <h2>Portal Mahasiswa</h2>
+            <p>
+              Cek status pelunasan ujian, kirim bukti transaksi, kerjakan ujian dengan token aktif,
+              dan lihat riwayat nilai Anda.
+            </p>
+          </div>
+          <button class="btn btn-gold" data-open-role="mahasiswa">Masuk sebagai Mahasiswa</button>
+        </article>
+
+        <article class="role-card">
+          <div>
+            <div class="role-icon">A</div>
+            <h2>Portal Admin</h2>
+            <p>
+              Konfirmasi pembayaran mahasiswa menjadi lunas, tambah tagihan baru, kelola akun dosen,
+              dan pantau rekap nilai global.
+            </p>
+          </div>
+          <button class="btn btn-gold" data-open-role="admin">Masuk sebagai Admin</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- LOGIN DOSEN -->
+    <section id="view-dosen-login" class="hidden">
+      <div class="card auth-box">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Masuk Dosen</h2>
+            <p class="card-subtitle">Masukkan ID Dosen dan PIN (maksimal 3 kali percobaan).</p>
+          </div>
+        </div>
+        <form id="form-login-dosen" class="form-grid">
+          <div class="field full">
+            <label for="login-id-dosen">ID Dosen</label>
+            <input type="text" id="login-id-dosen" placeholder="Contoh: D01" required />
+          </div>
+          <div class="field full">
+            <label for="login-pin-dosen">PIN</label>
+            <input type="password" id="login-pin-dosen" placeholder="Masukkan PIN 4 digit" required />
+          </div>
+          <div class="field full">
+            <button type="submit" class="btn btn-gold">Masuk ke Dashboard Dosen</button>
+          </div>
+        </form>
+        <div class="hint-box" id="dosen-login-hint">
+          Akun bawaan: <strong>D01</strong> (Bu Desi, PIN <code>4821</code>) &middot;
+          <strong>D02</strong> (Pak Dadang, PIN <code>7390</code>).
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD DOSEN -->
+    <section id="view-dosen" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="dosen-greeting">Dashboard Dosen</h2>
+            <p class="card-subtitle" id="dosen-subtitle">Kelola soal, token ujian, dan penilaian.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btn-dosen-logout">Keluar Akun</button>
+        </div>
+
+        <div class="tabs" id="dosen-tabs">
+          <button class="tab-btn active" data-dosen-tab="soal">Bank Soal</button>
+          <button class="tab-btn" data-dosen-tab="ujian">Ujian &amp; Token</button>
+          <button class="tab-btn" data-dosen-tab="esai">Koreksi Esai</button>
+          <button class="tab-btn" data-dosen-tab="rekap">Rekap Nilai</button>
+        </div>
+
+        <!-- TAB BANK SOAL -->
+        <div id="dosen-tab-soal">
+          <div class="toolbar">
+            <div class="toolbar-group" style="flex: 1; min-width: 240px;">
+              <input
+                type="text"
+                id="search-soal"
+                placeholder="Cari soal berdasarkan kata kunci..."
+                style="max-width: 300px;"
+              />
+              <select id="filter-jenis-soal" style="max-width: 150px;">
+                <option value="ALL">Semua Jenis</option>
+                <option value="PG">Pilihan Ganda</option>
+                <option value="ESAI">Esai</option>
+              </select>
+            </div>
+            <div class="toolbar-group">
+              <button class="btn btn-outline btn-sm" id="btn-impor-praktikum">
+                Impor Praktikum_11
+              </button>
+              <button class="btn btn-gold btn-sm" id="btn-tambah-soal">+ Tambah Soal</button>
+            </div>
+          </div>
+          <div id="dosen-soal-list" class="soal-list"></div>
+        </div>
+
+        <!-- TAB UJIAN & TOKEN -->
+        <div id="dosen-tab-ujian" class="hidden">
+          <form id="form-buat-ujian" class="form-grid" style="margin-bottom: 22px;">
+            <div class="field">
+              <label for="input-token-baru">Kode Token Ujian</label>
+              <input type="text" id="input-token-baru" placeholder="Contoh: DPUAS02" required />
+            </div>
+            <div class="field">
+              <label for="input-nama-ujian">Nama Ujian</label>
+              <input
+                type="text"
+                id="input-nama-ujian"
+                placeholder="Contoh: UTS Dasar Pemrograman"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="input-durasi-ujian">Durasi (Menit)</label>
+              <input
+                type="number"
+                id="input-durasi-ujian"
+                value="30"
+                min="1"
+                max="300"
+                required
+              />
+            </div>
+            <div class="field" style="justify-content: flex-end;">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn btn-gold">Buat Ujian Baru</button>
+            </div>
+          </form>
+          <div class="table-wrap" id="dosen-ujian-table"></div>
+        </div>
+
+        <!-- TAB KOREKSI ESAI -->
+        <div id="dosen-tab-esai" class="hidden">
+          <div class="toolbar">
+            <div class="toolbar-group">
+              <select id="filter-esai-status" style="max-width: 220px;">
+                <option value="PENDING">Belum Dinilai Saja</option>
+                <option value="ALL">Semua Jawaban Esai</option>
+              </select>
+            </div>
+          </div>
+          <div id="dosen-esai-list" class="soal-list"></div>
+        </div>
+
+        <!-- TAB REKAP NILAI -->
+        <div id="dosen-tab-rekap" class="hidden">
+          <div class="metrics-grid" id="dosen-rekap-metrics"></div>
+          <div class="toolbar" style="justify-content: flex-end;">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-export-dosen-rekap">
+              Ekspor CSV
+            </button>
+          </div>
+          <div class="table-wrap" id="dosen-rekap-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PORTAL MAHASISWA -->
+    <section id="view-mahasiswa" class="hidden">
+      <div class="card" id="mhs-identity-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Portal Mahasiswa</h2>
+            <p class="card-subtitle">Verifikasi NIM untuk mengakses ujian, bukti bayar, dan nilai.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm hidden" id="btn-mhs-logout">Keluar Akun</button>
+        </div>
+
+        <form id="form-cek-nim" class="toolbar">
+          <div class="toolbar-group" style="flex: 1;">
+            <input
+              type="text"
+              id="input-mhs-nim"
+              placeholder="Masukkan NIM (contoh: 6725301045)"
+              style="max-width: 280px;"
+              required
+            />
+            <button type="submit" class="btn btn-gold">Periksa NIM</button>
+          </div>
+          <span class="card-subtitle" id="mhs-nim-hint">
+            Data contoh: 6725301045 (LUNAS), 6725301050 (BELUM), 6726 (LUNAS).
+          </span>
+        </form>
+
+        <div id="mhs-status-panel" class="hidden"></div>
+      </div>
+
+      <div class="card hidden" id="mhs-token-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Mulai Sesi Ujian</h2>
+            <p class="card-subtitle">Masukkan kode token aktif dari dosen pengampu.</p>
+          </div>
+        </div>
+        <form id="form-mulai-ujian" class="toolbar">
+          <div class="toolbar-group" style="flex: 1;">
+            <input
+              type="text"
+              id="input-mhs-token"
+              placeholder="Contoh: DPUAS01 atau CBT2026A"
+              style="max-width: 280px;"
+              required
+            />
+            <button type="submit" class="btn btn-gold">Validasi &amp; Mulai Ujian</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- RUANG KERJA UJIAN -->
+      <div class="card hidden" id="mhs-exam-workspace">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="exam-title">Ujian Berlangsung</h2>
+            <p class="card-subtitle" id="exam-subtitle"></p>
+          </div>
+          <span class="badge badge-gold" id="exam-progress-badge">Soal 1 / 1</span>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="exam-progress-fill" style="width: 0%;"></div>
+        </div>
+
+        <div class="exam-violation-banner hidden" id="exam-violation-banner"></div>
+
+        <div class="exam-layout">
+          <div class="exam-main">
+            <div id="exam-question-stage"></div>
+
+            <div class="toolbar" style="margin-top: 22px; margin-bottom: 0;">
+              <div class="toolbar-group">
+                <button type="button" class="btn btn-outline" id="btn-exam-prev">Sebelumnya</button>
+                <button type="button" class="btn btn-doubt" id="btn-exam-doubt">Ragu-ragu</button>
+                <button type="button" class="btn btn-outline" id="btn-exam-next">Berikutnya</button>
+              </div>
+              <button type="button" class="btn btn-gold" id="btn-exam-submit">Selesai &amp; Kirim Jawaban</button>
+            </div>
+          </div>
+
+          <aside class="exam-sidebar">
+            <div class="exam-timer-box" id="exam-timer-box">
+              <div class="exam-timer-head">
+                <span class="exam-timer-label">Sisa Waktu Ujian</span>
+                <span class="exam-timer-status" id="exam-timer-status">Normal</span>
+              </div>
+              <strong class="exam-timer-value" id="exam-timer-display">30:00</strong>
+            </div>
+            <div class="exam-violation-pill" id="exam-violation-pill">
+              <span>Pelanggaran Pindah Tab</span>
+              <strong id="exam-violation-count">0</strong>
+            </div>
+            <div class="exam-sidebar-head">
+              <strong>Daftar Soal</strong>
+              <span class="card-subtitle" id="exam-nav-summary">0 terjawab</span>
+            </div>
+            <div class="nav-list-grid" id="exam-nav-pills"></div>
+            <div class="exam-legend">
+              <span><i class="legend-dot current"></i> Aktif</span>
+              <span><i class="legend-dot answered"></i> Terjawab</span>
+              <span><i class="legend-dot doubt"></i> Ragu-ragu</span>
+              <span><i class="legend-dot empty"></i> Belum</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- HASIL & RIWAYAT NILAI -->
+      <div class="card hidden" id="mhs-nilai-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Riwayat Nilai Ujian Saya</h2>
+            <p class="card-subtitle" id="mhs-nilai-subtitle"></p>
+          </div>
+        </div>
+        <div class="table-wrap" id="mhs-nilai-table"></div>
+      </div>
+    </section>
+
+    <!-- LOGIN ADMIN -->
+    <section id="view-admin-login" class="hidden">
+      <div class="card auth-box">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Masuk Admin</h2>
+            <p class="card-subtitle">Masukkan PIN Admin untuk mengakses panel administrasi (maksimal 3 kali percobaan).</p>
+          </div>
+        </div>
+        <form id="form-login-admin" class="form-grid">
+          <div class="field full">
+            <label for="login-pin-admin">PIN Admin</label>
+            <input type="password" id="login-pin-admin" placeholder="Masukkan PIN 4 digit" required />
+          </div>
+          <div class="field full">
+            <button type="submit" class="btn btn-gold">Masuk ke Panel Admin</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- PORTAL ADMIN -->
+    <section id="view-admin" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Panel Administrasi CBT-AI</h2>
+            <p class="card-subtitle">Verifikasi pembayaran mahasiswa, akun dosen, dan monitoring ujian.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-admin-logout">Keluar Akun</button>
+        </div>
+
+        <div class="tabs" id="admin-tabs">
+          <button class="tab-btn active" data-admin-tab="pembayaran">Pembayaran Mahasiswa</button>
+          <button class="tab-btn" data-admin-tab="dosen">Akun Dosen</button>
+          <button class="tab-btn" data-admin-tab="monitoring">Monitoring Ujian &amp; Nilai</button>
+        </div>
+
+        <!-- TAB PEMBAYARAN -->
+        <div id="admin-tab-pembayaran">
+          <form id="form-tambah-tagihan" class="form-grid" style="margin-bottom: 22px;">
+            <div class="field">
+              <label for="admin-bayar-nim">NIM Mahasiswa</label>
+              <input type="text" id="admin-bayar-nim" placeholder="Contoh: 6725301099" required />
+            </div>
+            <div class="field">
+              <label for="admin-bayar-nama">Nama Lengkap</label>
+              <input type="text" id="admin-bayar-nama" placeholder="Nama mahasiswa" required />
+            </div>
+            <div class="field">
+              <label for="admin-bayar-nominal">Nominal (Rp)</label>
+              <input type="number" id="admin-bayar-nominal" value="50000" min="0" required />
+            </div>
+            <div class="field" style="justify-content: flex-end;">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn btn-gold">+ Tambah Tagihan</button>
+            </div>
+          </form>
+          <div class="table-wrap" id="admin-pembayaran-table"></div>
+        </div>
+
+        <!-- TAB AKUN DOSEN -->
+        <div id="admin-tab-dosen" class="hidden">
+          <form id="form-tambah-dosen" class="form-grid" style="margin-bottom: 22px;">
+            <div class="field">
+              <label for="admin-dosen-id">ID Dosen</label>
+              <input type="text" id="admin-dosen-id" placeholder="Contoh: D03" required />
+            </div>
+            <div class="field">
+              <label for="admin-dosen-nama">Nama Dosen</label>
+              <input type="text" id="admin-dosen-nama" placeholder="Nama lengkap" required />
+            </div>
+            <div class="field">
+              <label for="admin-dosen-pin">PIN Login</label>
+              <input type="password" id="admin-dosen-pin" placeholder="4 digit PIN" required />
+            </div>
+            <div class="field" style="justify-content: flex-end;">
+              <label>&nbsp;</label>
+              <button type="submit" class="btn btn-gold">+ Tambah Dosen</button>
+            </div>
+          </form>
+          <div class="table-wrap" id="admin-dosen-table"></div>
+        </div>
+
+        <!-- TAB MONITORING -->
+        <div id="admin-tab-monitoring" class="hidden">
+          <h3 style="margin: 0 0 10px; font-size: 15px;">Daftar Ujian Terdaftar</h3>
+          <div class="table-wrap" id="admin-ujian-table" style="margin-bottom: 24px;"></div>
+          <div class="toolbar" style="margin-bottom: 10px;">
+            <h3 style="margin: 0; font-size: 15px;">Rekap Nilai Global</h3>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-export-admin-rekap">
+              Ekspor CSV
+            </button>
+          </div>
+          <div class="table-wrap" id="admin-rekap-table"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL TAMBAH / UBAH SOAL -->
+  <div id="modal-soal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="modal-soal-title">Tambah Soal Baru</h2>
+          <p class="card-subtitle">Lengkapi pertanyaan, opsi/rubrik, dan bobot nilai.</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-close-modal-soal">Tutup</button>
+      </div>
+
+      <form id="form-soal" class="form-grid">
+        <input type="hidden" id="soal-edit-id" value="" />
+        <div class="field">
+          <label for="soal-jenis">Jenis Soal</label>
+          <select id="soal-jenis">
+            <option value="PG">Pilihan Ganda (PG)</option>
+            <option value="ESAI">Esai (ESAI)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="soal-bobot">Bobot Nilai</label>
+          <input type="number" id="soal-bobot" value="10" min="1" required />
+        </div>
+        <div class="field full">
+          <label for="soal-pertanyaan">Pertanyaan</label>
+          <textarea id="soal-pertanyaan" placeholder="Tuliskan pertanyaan soal..." required></textarea>
+        </div>
+
+        <div id="soal-pg-fields" class="field full">
+          <div class="form-grid">
+            <div class="field">
+              <label for="soal-opsi-a">Opsi A</label>
+              <input type="text" id="soal-opsi-a" placeholder="Pilihan A (wajib diisi)" required />
+            </div>
+            <div class="field">
+              <label for="soal-opsi-b">Opsi B</label>
+              <input type="text" id="soal-opsi-b" placeholder="Pilihan B (wajib diisi)" required />
+            </div>
+            <div class="field">
+              <label for="soal-opsi-c">Opsi C</label>
+              <input type="text" id="soal-opsi-c" placeholder="Pilihan C (wajib diisi)" required />
+            </div>
+            <div class="field">
+              <label for="soal-opsi-d">Opsi D</label>
+              <input type="text" id="soal-opsi-d" placeholder="Pilihan D (wajib diisi)" required />
+            </div>
+            <div class="field full">
+              <label for="soal-kunci-pg">Kunci Jawaban PG</label>
+              <select id="soal-kunci-pg">
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="soal-esai-fields" class="field full hidden">
+          <label for="soal-kunci-esai">Kata Kunci / Rubrik Penilaian Esai (Opsional)</label>
+          <input
+            type="text"
+            id="soal-kunci-esai"
+            placeholder="Contoh: iterasi terhitung kondisi perulangan"
+          />
+        </div>
+
+        <div class="field full" style="display: flex; flex-direction: row; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn-outline" id="btn-cancel-modal-soal">Batal</button>
+          <button type="submit" class="btn btn-gold">Simpan Soal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL RINGKASAN KIRIM UJIAN -->
+  <div id="modal-exam-summary" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Ringkasan Jawaban Ujian</h2>
+          <p class="card-subtitle" id="modal-summary-subtitle">Periksa kembali status jawaban sebelum mengirim.</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-modal-summary">Tutup</button>
+      </div>
+
+      <div class="summary-stats-grid" id="exam-summary-stats"></div>
+      <div class="exam-summary-warning hidden" id="exam-summary-warning"></div>
+
+      <div style="margin-bottom: 10px; font-size: 13px; color: var(--ink-muted);">
+        Klik nomor soal untuk kembali meninjau atau mengubah jawaban:
+      </div>
+      <div class="summary-question-grid" id="exam-summary-grid"></div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+        <button type="button" class="btn btn-outline" id="btn-cancel-modal-summary">Kembali ke Ujian</button>
+        <button type="button" class="btn btn-gold" id="btn-confirm-submit-exam">Ya, Kirim Jawaban</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="data.js"></script>
+</body>
+</html>
